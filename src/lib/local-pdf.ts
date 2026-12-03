@@ -5,6 +5,7 @@ const maxBytes = 8 * 1024 * 1024;
 const maxPages = 12;
 const maxTextItems = 20_000;
 const maxCharacters = 250_000;
+export const pdfProcessingTimeoutMs = 10_000;
 
 export async function readLocalPdf<T>(
   file: File, signal: AbortSignal, onPage: (items: PdfTextItem[]) => void,
@@ -18,8 +19,9 @@ export async function readLocalPdf<T>(
   let timer: ReturnType<typeof setTimeout> | undefined;
   let abort: (() => void) | undefined;
   let destroy: (() => void) | undefined;
+  let releaseWorker: (() => void) | undefined;
   const stopped = new Promise<LocalPdfResult<T>>((resolve) => {
-    timer = setTimeout(() => resolve({ issue: "timeout" }), 10_000);
+    timer = setTimeout(() => resolve({ issue: "timeout" }), pdfProcessingTimeoutMs);
     abort = () => resolve({ issue: "invalid" });
     signal.addEventListener("abort", abort, { once: true });
   });
@@ -33,27 +35,35 @@ export async function readLocalPdf<T>(
     const port = new Worker("/_openbill/pdf.worker.mjs", { type: "module" });
     worker = port;
     const pdfWorker = pdf.PDFWorker.create({ port, verbosity: 0 });
+    releaseWorker = () => pdfWorker.destroy();
     const task = pdf.getDocument({
       data, worker: pdfWorker, disableRange: true, disableStream: true, disableAutoFetch: true,
       disableFontFace: true, useSystemFonts: false, useWorkerFetch: false, useWasm: false,
       enableXfa: false, stopAtErrors: true, verbosity: 0,
     });
     destroy = () => { void task.destroy().catch(() => {}); };
-    const locked = new Promise<never>((_, reject) => {
-      task.onPassword = () => { encrypted = true; reject(new Error("Encrypted PDF")); };
-      port.addEventListener("error", () => reject(new Error("Unavailable PDF worker")), { once: true });
+    const failed = new Promise<LocalPdfResult<T>>((resolve) => {
+      task.onPassword = () => { encrypted = true; resolve({ issue: "encrypted" }); };
+      port.addEventListener("error", (event) => {
+        event.preventDefault();
+        resolve({ issue: "invalid" });
+      }, { once: true });
+      port.addEventListener("messageerror", () => resolve({ issue: "invalid" }), { once: true });
     });
-    const document = await Promise.race([task.promise, locked]);
+    const document = await Promise.race([task.promise, failed, stopped]);
+    if ("issue" in document || "bill" in document) return document;
     stages?.("text");
     if (document.numPages > maxPages) return { issue: "pages" };
     let itemCount = 0, characters = 0, hasText = false, imageOnlyPage = false;
     for (let i = 1; i <= document.numPages; i++) {
-      const page = await document.getPage(i);
+      const page = await Promise.race([document.getPage(i), failed, stopped]);
+      if ("issue" in page || "bill" in page) return page;
       const reader = page.streamTextContent().getReader();
       const items: PdfTextItem[] = [];
       try {
         for (;;) {
-          const chunk = await reader.read();
+          const chunk = await Promise.race([reader.read(), failed, stopped]);
+          if ("issue" in chunk || "bill" in chunk) return chunk;
           if (chunk.done) break;
           itemCount += chunk.value.items.length;
           if (itemCount > maxTextItems) return { issue: "size" };
@@ -86,6 +96,7 @@ export async function readLocalPdf<T>(
     timer = undefined;
     if (abort) signal.removeEventListener("abort", abort);
     destroy?.();
+    releaseWorker?.();
     worker?.terminate();
   }
 }

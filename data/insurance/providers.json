@@ -1,0 +1,330 @@
+[
+  {
+    "id": "aa-insurance",
+    "brand": "AA Insurance",
+    "website": "https://www.aainsurance.co.nz/",
+    "checkedOn": "2026-12-02",
+    "offerings": [
+      {
+        "categories": ["house", "contents", "car"],
+        "insurer": "AA Insurance Limited",
+        "relationship": "insurerBrand",
+        "sources": {
+          "products": "https://www.aainsurance.co.nz/manage-policy/policy-documents",
+          "insurer": "https://www.aainsurance.co.nz/documents/AAInsurance_2025_Climate_Statement.pdf"
+        },
+        "distribution": {
+          "kind": "direct",
+          "source": "https://www.aainsurance.co.nz/documents/AAInsurance_2025_Climate_Statement.pdf"
+        }
+      }
+    ]
+  },
+  {
+    "id": "aia",
+    "brand": "AIA New Zealand",
+    "website": "https://www.aia.co.nz/",
+    "checkedOn": "2026-12-02",
+    "offerings": [
+      {
+        "categories": ["health"],
+        "insurer": "AIA New Zealand Limited",
+        "relationship": "insurerBrand",
+        "sources": {
+          "products": "https://www.aia.co.nz/en/our-products/health-insurance/private-health-insurance.html",
+          "insurer": "https://www.aia.co.nz/en/our-products/health-insurance/private-health-insurance.html"
+        }
+      },
+      {
+        "categories": ["life"],
+        "insurer": "AIA New Zealand Limited",
+        "relationship": "insurerBrand",
+        "sources": {
+          "products": "https://www.aia.co.nz/en/our-products/life-insurance.html",
+          "insurer": "https://www.aia.co.nz/en/our-products/life-insurance.html"
+        }
+      }
+    ]
+  },
+  {
+    "id": "ami",
+    "brand": "AMI Insurance",
+    "website": "https://www.ami.co.nz/",
+    "checkedOn": "2026-12-02",
+    "offerings": [
+      {
+        "categories": ["house", "contents", "car"],
+        "insurer": "IAG New Zealand Limited",
+        "relationship": "businessDivision",
+        "sources": {
+          "products": "https://www.ami.co.nz/",
+          "insurer": "https://www.ami.co.nz/about"
+        }
+      },
+      {
+        "categories": ["travel"],
+        "insurer": "Zurich Australian Insurance Limited",
+        "relationship": "thirdParty",
+        "sources": {
+          "products": "https://www.ami.co.nz/travel-insurance",
+          "insurer": "https://www.ami.co.nz/travel-insurance"
+        },
+        "distribution": {
+          "kind": "administrator",
+          "name": "Cover-More (NZ) Ltd",
+          "source": "https://www.ami.co.nz/travel-insurance"
+        }
+      }
+    ]
+  },
+  {
+    "id": "chubb-life",
+    "brand": "Chubb Life",
+    "website": "https://www.chubb.com/nz-en/personal/life-insurance.html",
+    "checkedOn": "2026-12-02",
+    "offerings": [
+      {
+        "categories": ["life"],
+        "insurer": "Chubb Life Insurance New Zealand Limited",
+        "relationship": "insurerBrand",
+        "sources": {
+          "products": "https://www.chubb.com/nz-en/personal/life-insurance.html",
+          "insurer": "https://www.chubb.com/nz-en/personal/life-insurance.html"
+        }
+      }
+    ]
+  },
+  {
+    "id": "cover-more",
+    "brand": "Cover-More",
+    "website": "https://www.covermore.co.nz/",
+    "checkedOn": "2026-12-02",
+    "offerings": [
+      {
+        "categories": ["travel"],
+        "insurer": "Zurich Australian Insurance Limited",
+        "relationship": "thirdParty",
+        "sources": {
+          "products": "https://www.covermore.co.nz/",
+          "insurer": "https://www.covermore.co.nz/about"
+        },
+        "distribution": {
+          "kind": "administrator",
+          "name": "Cover-More (NZ) Ltd",
+          "source": "https://www.covermore.co.nz/about"
+        }
+      }
+    ]
+  },
+  {
+    "id": "fidelity-life",
+    "brand": "Fidelity Life",
+    "website": "https://www.fidelitylife.co.nz/",
+    "checkedOn": "2026-12-02",
+    "offerings": [
+      {
+        "categories": ["life"],
+        "insurer": "Fidelity Life Assurance Company Limited",
+        "relationship": "insurerBrand",
+        "sources": {
+          "products": "https://www.fidelitylife.co.nz/personal/life-cover/",
+          "insurer": "https://www.fidelitylife.co.nz/our-story/financial-advice-disclosure/"
+        },
+        "distribution": {
+          "kind": "adviser",
+          "source": "https://www.fidelitylife.co.nz/personal/life-cover/"
+        }
+      }
+    ]
+  },
+  {
+    "id": "nib",
+    "brand": "nib",
+    "website": "https://www.nib.co.nz/",
+    "checkedOn": "2026-12-02",
+    "offerings": [
+      {
+        "categories": ["health"],
+        "insurer": "nib nz limited",
+        "relationship": "insurerBrand",
+        "sources": {
+          "products": "https://www.nib.co.nz/health-insurance",
+          "insurer": "https://www.nib.co.nz/news-and-media/news-details/nib-nz-completes-company-amalgamation"
+        }
+      },
+      {
+        "categories": ["life"],
+        "insurer": "nib nz limited",
+        "relationship": "insurerBrand",
+        "sources": {
+          "products": "https://www.nib.co.nz/news-and-media/news-details/nib-new-zealand-launches-ultimate-life-and-living-product-range",
+          "insurer": "https://health.nib.co.nz/contact-us/nib-nz-limited-life-policy-documents"
+        }
+      }
+    ]
+  },
+  {
+    "id": "nzi",
+    "brand": "NZI",
+    "website": "https://www.nzi.co.nz/",
+    "checkedOn": "2026-12-02",
+    "offerings": [
+      {
+        "categories": ["house", "contents", "car"],
+        "insurer": "IAG New Zealand Limited",
+        "relationship": "businessDivision",
+        "sources": {
+          "products": "https://www.nzi.co.nz/personal-cover",
+          "insurer": "https://www.nzi.co.nz/about/governance"
+        },
+        "distribution": {
+          "kind": "broker",
+          "source": "https://www.nzi.co.nz/personal-cover"
+        }
+      }
+    ]
+  },
+  {
+    "id": "partners-life",
+    "brand": "Partners Life",
+    "website": "https://www.partnerslife.co.nz/",
+    "checkedOn": "2026-12-02",
+    "offerings": [
+      {
+        "categories": ["health"],
+        "insurer": "Partners Life Limited",
+        "relationship": "insurerBrand",
+        "sources": {
+          "products": "https://www.partnerslife.co.nz/private-medical-cover/",
+          "insurer": "https://www.comcom.govt.nz/assets/Documents/timeline/Partners-Life-and-Fidelity-Life-Clearance-application-24-November-2026.pdf"
+        }
+      },
+      {
+        "categories": ["life"],
+        "insurer": "Partners Life Limited",
+        "relationship": "insurerBrand",
+        "sources": {
+          "products": "https://www.partnerslife.co.nz/life-cover/",
+          "insurer": "https://www.comcom.govt.nz/assets/Documents/timeline/Partners-Life-and-Fidelity-Life-Clearance-application-24-November-2026.pdf"
+        }
+      }
+    ]
+  },
+  {
+    "id": "southern-cross-health",
+    "brand": "Southern Cross Health Insurance",
+    "website": "https://www.southerncross.co.nz/society/",
+    "checkedOn": "2026-12-02",
+    "offerings": [
+      {
+        "categories": ["health"],
+        "insurer": "Southern Cross Medical Care Society",
+        "relationship": "insurerBrand",
+        "sources": {
+          "products": "https://www.southerncross.co.nz/society/buying-health-insurance",
+          "insurer": "https://www.southerncross.co.nz/about-southern-cross"
+        }
+      }
+    ]
+  },
+  {
+    "id": "southern-cross-travel",
+    "brand": "Southern Cross Travel Insurance",
+    "website": "https://scti.co.nz/",
+    "checkedOn": "2026-12-02",
+    "offerings": [
+      {
+        "categories": ["travel"],
+        "insurer": "Southern Cross Benefits Limited",
+        "relationship": "insurerBrand",
+        "sources": {
+          "products": "https://scti.co.nz/",
+          "insurer": "https://scti.co.nz/"
+        }
+      }
+    ]
+  },
+  {
+    "id": "state",
+    "brand": "State Insurance",
+    "website": "https://www.state.co.nz/",
+    "checkedOn": "2026-12-02",
+    "offerings": [
+      {
+        "categories": ["house", "contents", "car"],
+        "insurer": "IAG New Zealand Limited",
+        "relationship": "businessDivision",
+        "sources": {
+          "products": "https://www.state.co.nz/documents",
+          "insurer": "https://www.state.co.nz/about"
+        }
+      },
+      {
+        "categories": ["travel"],
+        "insurer": "Zurich Australian Insurance Limited",
+        "relationship": "thirdParty",
+        "sources": {
+          "products": "https://www.state.co.nz/travel-insurance",
+          "insurer": "https://www.state.co.nz/travel-insurance"
+        },
+        "distribution": {
+          "kind": "administrator",
+          "name": "Cover-More (NZ) Ltd",
+          "source": "https://www.state.co.nz/travel-insurance"
+        }
+      }
+    ]
+  },
+  {
+    "id": "tower",
+    "brand": "Tower Insurance",
+    "website": "https://www.tower.co.nz/",
+    "checkedOn": "2026-12-02",
+    "offerings": [
+      {
+        "categories": ["house", "contents", "car"],
+        "insurer": "TOWER Limited",
+        "relationship": "insurerBrand",
+        "sources": {
+          "products": "https://www.tower.co.nz/our-insurance/",
+          "insurer": "https://www.tower.co.nz/terms-and-conditions/general-terms-and-conditions/"
+        }
+      },
+      {
+        "categories": ["travel"],
+        "insurer": "TOWER Limited",
+        "relationship": "insurerBrand",
+        "sources": {
+          "products": "https://www.tower.co.nz/travelinsurance/",
+          "insurer": "https://www.tower.co.nz/travelinsurance/"
+        },
+        "distribution": {
+          "kind": "issuerManager",
+          "name": "AWP Services New Zealand Limited (Allianz Partners)",
+          "source": "https://www.tower.co.nz/travelinsurance/"
+        }
+      }
+    ]
+  },
+  {
+    "id": "vero",
+    "brand": "Vero",
+    "website": "https://www.vero.co.nz/",
+    "checkedOn": "2026-12-02",
+    "offerings": [
+      {
+        "categories": ["house", "contents", "car"],
+        "insurer": "Vero Insurance New Zealand Limited",
+        "relationship": "insurerBrand",
+        "sources": {
+          "products": "https://www.vero.co.nz/policies/personal.html",
+          "insurer": "https://www.vero.co.nz/documents/personal-insurance/motor-policy-document-online-december-2025.pdf"
+        },
+        "distribution": {
+          "kind": "broker",
+          "source": "https://www.vero.co.nz/policies/personal.html"
+        }
+      }
+    ]
+  }
+]

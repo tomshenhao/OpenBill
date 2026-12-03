@@ -1,9 +1,9 @@
-import { formatHouseMoney, housePremiumEquivalents, readHouseQuote, type HouseQuote } from "@/domain/insurance/house";
+import { formatHouseMoney, housePremiumEquivalents, readManualHousePolicy, type ManualHousePolicy } from "@/domain/insurance/house";
 import { languageTags, messages, type Locale } from "@/i18n";
 
-export function HousePolicyFacts({ policy, locale, summary = false }: { policy: HouseQuote; locale: Locale; summary?: boolean }) {
+export function HousePolicyFacts({ policy, locale }: { policy: ManualHousePolicy; locale: Locale }) {
   const t = messages[locale].houseInsurance;
-  const { amounts } = readHouseQuote(policy);
+  const { amounts } = readManualHousePolicy(policy);
   const money = (cents: number | null) => cents === null ? t.unknown : formatHouseMoney(cents, languageTags[locale]);
   const equivalents = amounts.premium === null ? null : housePremiumEquivalents(amounts.premium);
   const facts = [
@@ -12,8 +12,8 @@ export function HousePolicyFacts({ policy, locale, summary = false }: { policy: 
     { label: t.summaryInsured, value: money(amounts.sumInsured) },
     { label: t.summaryExcess, value: money(amounts.standardExcess) },
   ];
-  if (!summary || equivalents) facts.push({ label: t.summaryPremium, value: money(amounts.premium) });
-  if (summary && equivalents) {
+  if (equivalents) {
+    facts.push({ label: t.summaryPremium, value: money(amounts.premium) });
     facts.push({ label: t.monthlyPremium, value: money(equivalents.monthly) }, { label: t.weeklyPremium, value: money(equivalents.weekly) });
   }
 

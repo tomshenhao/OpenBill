@@ -40,10 +40,10 @@ export const mercuryLines = [
 ];
 
 // Build a minimal valid single- or multi-page PDF without extra test dependencies.
-type TextCell = readonly [x: number, text: string];
+type TextCell = readonly [x: number, text: string, fontSize?: number, baselineOffset?: number];
 type PdfRow = string | readonly TextCell[];
 
-export function syntheticPdf(pages: PdfRow[][], passwordRequired = false) {
+export function syntheticPdf(pages: PdfRow[][], passwordRequired = false, nonTextContent = "0 0 0 rg 40 40 50 50 re f") {
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     `<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, i) => `${4 + i * 2} 0 R`).join(" ")}] >>`,
@@ -51,12 +51,13 @@ export function syntheticPdf(pages: PdfRow[][], passwordRequired = false) {
   ];
   const escape = (line: string) => line.replace(/([\\()])/g, "\\$1");
   for (const [i, lines] of pages.entries()) {
+    const customFonts = lines.some((line) => typeof line !== "string" && line.some((cell) => cell[2] !== undefined));
     const stream = lines.length
       ? `BT /F1 12 Tf ${lines.flatMap((line, row) => {
         const cells: readonly TextCell[] = typeof line === "string" ? [[45, line]] : line;
-        return cells.map(([x, text]) => `1 0 0 1 ${x} ${750 - row * 16} Tm (${escape(text)}) Tj`);
+        return cells.map(([x, text, fontSize, baselineOffset = 0]) => `${customFonts ? `/F1 ${fontSize ?? 12} Tf ` : ""}1 0 0 1 ${x} ${750 - row * 16 + baselineOffset} Tm (${escape(text)}) Tj`);
       }).join("\n")} ET`
-      : "0 0 0 rg 40 40 50 50 re f";
+      : nonTextContent;
     objects.push(
       `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents ${5 + i * 2} 0 R >>`,
       `<< /Length ${Buffer.byteLength(stream)} >>\nstream\n${stream}\nendstream`,

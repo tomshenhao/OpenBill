@@ -2,12 +2,11 @@
 
 import { useRef, useState } from "react";
 import { insuranceSources } from "@/config/insurance";
-import { basicHouseAmounts, emptyHouseQuote, houseAmountInvalid, houseEventGroups, readHouseQuote, reviewedEventState, type EvidenceState, type HouseEvent, type HouseQuote } from "@/domain/insurance/house";
+import { basicHouseAmounts, emptyManualHousePolicy, houseAmountInvalid, houseEventGroups, readManualHousePolicy, reviewedEventState, type EvidenceState, type HouseEvent, type ManualHousePolicy } from "@/domain/insurance/house";
 import { languageTags, messages, type Locale } from "@/i18n";
 import { HouseField, HouseMoneyField, HouseSelect } from "./house-insurance-fields";
 
 import { HousePolicyFacts } from "./house-policy-facts";
-import { HouseQuoteComparison } from "./house-quote-comparison";
 
 function EventReview({ event, version, locale }: { event: HouseEvent; version: string; locale: Locale }) {
   const t = messages[locale].houseInsurance;
@@ -50,28 +49,28 @@ function EventReview({ event, version, locale }: { event: HouseEvent; version: s
 
 export function HousePolicyReview({ locale }: { locale: Locale }) {
   const t = messages[locale].houseInsurance;
-  const [policy, setPolicy] = useState(emptyHouseQuote);
+  const [policy, setPolicy] = useState(emptyManualHousePolicy);
   const [reviewed, setReviewed] = useState(false);
   const summary = useRef<HTMLElement>(null);
-  const { amounts, invalid } = readHouseQuote(policy);
-  const update = <K extends keyof HouseQuote>(key: K, value: HouseQuote[K]) => {
+  const { amounts, invalid } = readManualHousePolicy(policy);
+  const update = <K extends keyof ManualHousePolicy>(key: K, value: ManualHousePolicy[K]) => {
     setPolicy((current) => ({ ...current, [key]: value }));
   };
   const [version, setVersion] = useState("");
   const [revision, setRevision] = useState(0);
   const clear = () => {
-    setPolicy(emptyHouseQuote);
+    setPolicy(emptyManualHousePolicy);
     setReviewed(false);
     setVersion("");
     setRevision((value) => value + 1);
   };
 
   return (
-    <>
       <div key={revision} className="space-y-6">
         <section id="enter-policy" className="analysis-card section-anchor" aria-labelledby="house-entry-heading">
           <h2 id="house-entry-heading" className="text-xl font-semibold">{t.enterPolicy}</h2>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-muted">{t.figuresHint}</p>
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-muted">{t.privacy}</p>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             {(["insurer", "product"] as const).map((key) => (
               <HouseField key={key} label={t[key]} value={policy[key]} help={{ label: t.where, message: t.help[key] }}
@@ -96,7 +95,7 @@ export function HousePolicyReview({ locale }: { locale: Locale }) {
         <section ref={summary} tabIndex={-1} hidden={!reviewed} aria-labelledby="house-summary-heading" className="analysis-card analysis-results">
           <h2 id="house-summary-heading" className="text-xl font-semibold">{t.policySummary}</h2>
           <p className="mt-2 mb-4 text-sm text-muted">{t.userEntered}</p>
-          <HousePolicyFacts policy={policy} locale={locale} summary />
+          <HousePolicyFacts policy={policy} locale={locale} />
           {basicHouseAmounts.some((field) => invalid.includes(field)) && <p className="mt-3 text-sm text-muted">{t.invalidOmitted}</p>}
           <ul className="mt-4 list-disc space-y-2 border-t border-line pt-4 pl-5 text-sm leading-6">
             <li>{t.rebuildExplanation}</li>
@@ -149,7 +148,5 @@ export function HousePolicyReview({ locale }: { locale: Locale }) {
           </div>
         </details>
       </div>
-      <HouseQuoteComparison locale={locale} baseline={policy} />
-    </>
   );
 }

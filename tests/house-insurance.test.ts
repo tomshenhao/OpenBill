@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compareHouseQuotes, emptyHouseQuote, evidenceStates, formatHouseMoney, houseEventGroups, housePremiumEquivalents, readHouseQuote, reviewedEventState } from "@/domain/insurance/house";
+import { emptyManualHousePolicy, evidenceStates, formatHouseMoney, houseEventGroups, housePremiumEquivalents, readManualHousePolicy, reviewedEventState } from "@/domain/insurance/house";
 import { formatNzdAmountOnBlur, parseNzdCents } from "@/domain/nzd";
 
 describe("house policy evidence", () => {
@@ -13,17 +13,9 @@ describe("house policy evidence", () => {
   });
 });
 
-describe("manual house quote comparison", () => {
-  const base = { ...emptyHouseQuote, premium: "NZ$ 1,820.17", sumInsured: "750,000", standardExcess: "750", hazardExcess: "1,000" };
-
-  it("calculates the signed annual difference in cents", () => {
-    expect(compareHouseQuotes(base, { ...base, premium: "1,700.03" })?.annualDifference).toBe(-12014);
-    expect(compareHouseQuotes(base, { ...base, premium: "1820.18" })?.annualDifference).toBe(1);
-    expect(compareHouseQuotes(base, base)?.annualDifference).toBe(0);
-  });
-
+describe("manual house policy review", () => {
   it("shows annual, monthly and weekly equivalents with two-decimal NZD formatting", () => {
-    const annual = readHouseQuote({ ...emptyHouseQuote, premium: "NZ$1,500" }).amounts.premium;
+    const annual = readManualHousePolicy({ ...emptyManualHousePolicy, premium: "NZ$1,500" }).amounts.premium;
     expect(annual).toBe(150000);
     const { monthly, weekly } = housePremiumEquivalents(150000);
     expect({ monthly, weekly }).toEqual({ monthly: 12500, weekly: 2885 });
@@ -44,36 +36,15 @@ describe("manual house quote comparison", () => {
     }
   });
 
-  it("flags differing, conditional and unknown terms ahead of the price difference", () => {
-    const quote = { ...base, premium: "1700", sumInsured: "700000", standardExcess: "1500", hazardExcess: "", gradualWater: "excluded", conditions: "Owner occupied only" } as const;
-    const baseline = { ...base, gradualWater: "conditional" } as const;
-    expect(compareHouseQuotes(baseline, quote)?.checks).toEqual(expect.arrayContaining([
-      { field: "sumInsured", baseline: 75000000, alternative: 70000000, uncertain: false },
-      { field: "standardExcess", baseline: 75000, alternative: 150000, uncertain: false },
-      { field: "hazardExcess", baseline: 100000, alternative: null, uncertain: true },
-      { field: "gradualWater", baseline: "conditional", alternative: "excluded", uncertain: true },
-      { field: "flood", baseline: "unverified", alternative: "unverified", uncertain: true },
-      { field: "conditions", baseline: "", alternative: "Owner occupied only", uncertain: true },
-    ]));
-    expect(compareHouseQuotes(baseline, baseline)?.checks).toContainEqual({
-      field: "gradualWater", baseline: "conditional", alternative: "conditional", uncertain: true,
-    });
-  });
-
-  it("does not turn missing amounts into zero or accept invalid entries", () => {
-    expect(compareHouseQuotes(base, emptyHouseQuote)).toBeNull();
+  it("preserves missing and invalid amounts and allows a zero standard excess", () => {
     for (const premium of ["0", "abc", "-10", "17,00", "1e3", "1.234"]) {
-      expect(compareHouseQuotes(base, { ...base, premium })).toBeNull();
+      const review = readManualHousePolicy({ ...emptyManualHousePolicy, premium });
+      expect(review.invalid).toEqual(["premium"]);
+      expect(review.amounts.premium).toBeNull();
     }
-    expect(readHouseQuote({ ...base, sumInsured: "0", standardExcess: "0", hazardExcess: "5%", date: "2026-02-30" }).invalid)
-      .toEqual(["sumInsured", "hazardExcess", "date"]);
-    expect(readHouseQuote(emptyHouseQuote).amounts.hazardExcess).toBeNull();
-    expect(readHouseQuote({ ...base, standardExcess: "0", date: "2026-11-20" }).invalid).toEqual([]);
-  });
-
-  it("compares valid premiums and flags an invalid coverage figure as unknown", () => {
-    const result = compareHouseQuotes(base, { ...base, premium: "1520.17", sumInsured: "invalid" });
-    expect(result?.annualDifference).toBe(-30000);
-    expect(result?.checks).toContainEqual({ field: "sumInsured", baseline: 75000000, alternative: null, uncertain: true });
+    expect(readManualHousePolicy(emptyManualHousePolicy).amounts.sumInsured).toBeNull();
+    const review = readManualHousePolicy({ ...emptyManualHousePolicy, sumInsured: "0", standardExcess: "0" });
+    expect(review.invalid).toEqual(["sumInsured"]);
+    expect(review.amounts.standardExcess).toBe(0);
   });
 });
