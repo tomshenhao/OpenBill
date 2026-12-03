@@ -1,6 +1,12 @@
 import { expect, test } from "@playwright/test";
 import { messages } from "../../src/i18n/index";
 
+test("production export has no pricing lab or pilot endpoint", async ({ request }) => {
+  for (const path of ["/pricing-lab/", "/zh/pricing-lab/", "/api/pricing-lab/", "/.local-data/incoming/fictional-private-tariff.json"]) {
+    expect((await request.get(path)).status()).toBe(404);
+  }
+});
+
 for (const locale of ["en", "zh"] as const) test(`${locale}: official pricing is pending and manual comparison stays local`, async ({ page }) => {
   const { analysis: a, electricityReview: t } = messages[locale];
   await page.goto(locale === "en" ? "/electricity/" : "/zh/electricity/");

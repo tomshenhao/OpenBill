@@ -1,5 +1,7 @@
 # Task 009.1 · House policy review and quote comparison
 
+This report records the original implementation. Task 012.2 removed quote comparison and retained manual policy review. See the [Task 012.2 report](Task012.2_House_Insurance_UX_and_Extraction_Report.md).
+
 The English and Simplified Chinese house routes support manual building-policy
 review and compare up to five alternatives against the current policy. Keep
 premiums on the same annual basis, including applicable taxes, levies and fees.

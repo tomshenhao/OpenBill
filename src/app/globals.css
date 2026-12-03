@@ -62,8 +62,11 @@ main:focus { outline: none; }
 .status-completed { background: #e0eddd; color: #24543c; border-color: #c7d9c4; }
 @media (min-width: 768px) and (max-width: 1023px) { .category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .principles-section { padding-block: 30px; background: #f0f3ec; }
-.skip-link { position: fixed; top: 10px; left: 15px; z-index: 20; transform: translateY(-180%); background: #fff; padding: 12px 20px; border: 2px solid #245c49; border-radius: 6px; }
-.skip-link:focus { transform: translateY(0); }
+.skip-link { position: absolute; top: 10px; left: 15px; z-index: 20; clip-path: inset(50%); background: #fff; padding: 12px 20px; border: 2px solid #245c49; border-radius: 6px; }
+.skip-link:focus { clip-path: none; }
+@media print {
+  .skip-link { display: none; }
+}
 html[lang="zh-Hans-NZ"] .hero-title { line-height: 1.35; letter-spacing: -1px; }
 html[lang="zh-Hans-NZ"] .eyebrow { letter-spacing: 1px; }
 @media (max-width: 767px) {

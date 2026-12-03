@@ -1,6 +1,8 @@
+import { insuranceKnowledgeEn } from "./insurance-knowledge-en.ts";
 import type { InsuranceModuleId, InsuranceSource } from "../config/insurance.ts";
 
 export type InsuranceMessages = {
+  knowledge: typeof insuranceKnowledgeEn;
   title: string;
   intro: string;
   directoryNote: string;
@@ -23,9 +25,10 @@ export type InsuranceMessages = {
 };
 
 export const insuranceEn: InsuranceMessages = {
-  title: "Insurance",
-  intro: "Choose a guide to understand your cover and check the details in your policy.",
-  directoryNote: "House Insurance also lets you review your policy and compare quotes you enter.",
+  knowledge: insuranceKnowledgeEn,
+  title: "Understanding insurance in New Zealand",
+  intro: "Understand what your insurance covers, what you pay for, and the important terms to check in your policy.",
+  directoryNote: "The House Insurance guide also includes a tool to review the terms you enter from your own policy.",
   guideOnly: "General information only. Calculators and policy comparisons are planned.",
   back: "All insurance guides",
   coverHeading: "What it may cover",
@@ -34,6 +37,20 @@ export const insuranceEn: InsuranceMessages = {
   plannedHeading: "Planned features",
   sourcesHeading: "New Zealand information sources",
   sources: {
+    icnzHouse: "ICNZ | House and contents",
+    icnzExclusions: "ICNZ | Common exclusions",
+    icnzPremium: "ICNZ | What makes up your premium",
+    icnzClaims: "ICNZ | Making a claim",
+    fmaDisputes: "FMA | Disputes and consumer protection",
+    fmaBeneficiary: "FMA | Key insurance terms",
+    fspr: "Companies Office | Search the Financial Service Providers Register",
+    fscl: "FSCL | Making a complaint",
+    icnzMembers: "Insurance Council of New Zealand | Members",
+    fsc: "Financial Services Council | Membership",
+    rbnz: "Reserve Bank of New Zealand | Register of Licensed Insurers",
+    healthRenewal: "Southern Cross Health Insurance | Policy renewal",
+    travelPremium: "Cover-More | Travel insurance cost factors",
+    aiaWordings: "AIA | Policy wordings",
     consumerInsurance: "Consumer Protection · Understanding insurance",
     naturalHazards: "Natural Hazards Commission · Natural hazards cover",
     consumerCar: "Consumer Protection · Car insurance",
@@ -47,7 +64,7 @@ export const insuranceEn: InsuranceMessages = {
   modules: {
     house: {
       title: "House Insurance",
-      summary: "Review your building cover and compare house insurance quotes you already have.",
+      summary: "House insurance can cover the building and eligible fixtures. For furniture and other movable belongings, check contents insurance.",
       cover: [
         "Check which buildings and fixtures are included, such as a garage, and whether temporary accommodation is covered after a claim.",
         "In New Zealand, private house insurance that includes fire cover can also provide natural hazards cover through the Natural Hazards Commission. Check how it works alongside your policy.",
@@ -61,13 +78,13 @@ export const insuranceEn: InsuranceMessages = {
         "Check whether your rebuild allowance includes demolition, professional fees and site work. A sale price includes land and is a different measure.",
         "Ask how your policy and natural hazards cover would apply to the same event.",
       ],
-      planned: "A rebuild-cost checklist and a cover comparison by insured events, limits and excesses.",
+      planned: "A rebuild-cost checklist and more ways to review insured events, limits and excesses.",
     },
     car: {
       title: "Car Insurance",
       summary: "Car insurance can cover damage you cause to someone else's vehicle or property. Some policies also cover damage to or theft of your own car.",
       cover: [
-        "Third-party cover generally protects against liability for damage to other people's property.",
+        "Third Party Only generally covers liability for damage to other people's property.",
         "Third-party fire and theft can add those risks for your car. Comprehensive cover can also include accidental damage to your car.",
       ],
       terms: [
@@ -77,7 +94,7 @@ export const insuranceEn: InsuranceMessages = {
       review: [
         "Check that regular drivers, how you use the car and any modifications are reflected in your policy.",
         "Check what the insurer would pay if the car were written off, and which excess you would pay.",
-        "Compare the same cover type and payout basis before comparing premiums.",
+        "Check the cover type and whether claims use agreed or market value.",
       ],
       planned: "A comparison by cover type, vehicle valuation, driver conditions and excess.",
     },
@@ -122,16 +139,17 @@ export const insuranceEn: InsuranceMessages = {
       summary: "Life insurance usually pays a lump sum when the insured person dies. The payment can help the people who depend on their income meet costs such as housing, debts or everyday expenses.",
       cover: [
         "Check the amount payable on death and when cover ends. Some policies can pay part or all of the benefit early for a terminal illness that meets their definition.",
-        "Life cover has a different purpose from income protection, trauma cover or accident-only insurance.",
+        "Trauma or critical illness cover can pay for a condition defined in the policy. Total and permanent disability cover can pay if a disability meets the policy definition.",
+        "Income protection may pay regularly if illness or injury stops you working. Mortgage repayment cover may help with eligible repayments. Check the waiting and benefit periods.",
       ],
       terms: [
         "Sum insured, policy expiry, exclusions and any changes to premiums or cover over time.",
         "Who owns the policy and who would receive the benefit under the policy and ownership arrangements.",
       ],
       review: [
-        "Review privately who depends on your income, what debts would remain and what savings or existing cover could help.",
-        "Check that the cover amount and end date still fit those commitments.",
-        "Before replacing a policy, check the new application's acceptance and terms in writing, including any difference in exclusions.",
+        "Check the benefit amount, when cover starts and ends, and who can receive payment.",
+        "Check when any waiting period starts, how long benefits can last and which conditions apply during that period.",
+        "If a change to your policy is proposed, ask for written confirmation of when new exclusions take effect.",
       ],
       planned: "A life-cover needs worksheet and a comparison of benefit definitions, policy expiry and premium structure.",
     },
