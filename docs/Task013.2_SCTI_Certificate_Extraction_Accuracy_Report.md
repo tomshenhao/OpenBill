@@ -1,0 +1,33 @@
+# Task 013.2 — SCTI certificate extraction accuracy
+
+## Investigation
+
+The Task 013.1 classifier accepted the new fictional certificate before any extraction changes. PDF.js returned text on all five pages, with 33, 35, 9, 8 and 4 items respectively. The earlier extractor already read the base premium, paid premium and GST but missed several other fields in the same document. This reproduced layout and matching failures after PDF.js extraction. The genuine PDF was not used, so the exact causes on the owner's file remain to be confirmed privately.
+
+| Field group | Reproduced cause | Change and fixture evidence | Remaining limitation |
+| --- | --- | --- | --- |
+| Destinations, separate journey and insurance periods, standard excess | Reversed label wording, wrapped label/value rows and an empty inline value after a colon prevented matching. | Recognise the labelled ranges, join bounded fragments, and follow aligned values in the declared table column. The fictional fields are all sourced to page 1. The issue date remains missing. | Unrecognised labels, wraps beyond the supported bounds and invalid dates stay unresolved. |
+| Insured traveller count | The old count required numbered records and a following marker. | Count the unnumbered listing from a recognised name and birth-date column layout, or the existing numbered layout. The result is a count with page 1 evidence. | An incomplete or ambiguous listing stays unreadable. Neither names nor birth dates leave the worker. |
+| Base premium, cancellation upgrade premium, paid premium, GST and reconciliation | The base, paid and GST values were readable in the reproduction. The upgrade had no distinct field. The old reconciliation required all optional components and an explicitly stated tax basis. | Preserve separate invoice entries. Compare the listed charges against the documented total when the breakdown is identifiable and the known tax treatment allows it. The fictional breakdown and invoice reconcile on page 2. A changed total fails the check. | Unreadable or conflicting listed charges prevent reconciliation. An absent component is not recorded as zero, and an amount due remains separate from paid premium. |
+| Cancellation cover limit and optional selections | The old extractor read only a single adjacent value and did not recognise every label or the specified-item absence wording. | Use the explicit selection, cover-limit and premium columns separately. The fixture preserves the cancellation limit, upgrade premium, unselected options and no specified items on page 2. | A blank cell stays unreadable even when a nearby column contains a valid amount or selection. |
+| Separate Medical Assessment | The reference wrapped across baselines and did not match the original wording. | Recognise a bounded continuation in the same column and report only that a separate assessment is referenced, with page 2 evidence. | The assessment itself is not read as coverage evidence. A missing reference or zero additional premium establishes no medical outcome. |
+| TravelCare Delay Assist | Terms were recognised in the reproduction, but the effective-date label was missed and the reader hid terms when the issue date was unavailable. | Identify the attachment, its effective date and underlying policy independently on page 3. Show the evidenced trigger and voucher on page 3, registration and each cap on page 4, and exclusions on page 5. Record applicability separately. | Terms are limited to recognised clauses. An absent or user-entered issue date without matching source evidence leaves applicability unverified. |
+
+The published wording index and Delay Assist guidance distinguish the policy issue date, eligible policies and registration requirements. The reader uses the uploaded endorsement for its individual findings. [SCTI policy wording and endorsements](https://scti.co.nz/our-policies/comprehensive/policy-wording) · [SCTI Delay Assist](https://scti.co.nz/travelcare/delay-assist)
+
+## Field statuses and diagnostics
+
+Review distinguishes extracted evidence, user-confirmed corrections, absent entries, unreadable values, conflicts and a recognised label in an unsupported section. A corrected issue date without matching evidence cannot verify endorsement applicability. The existing review and confirmation flow stays in use.
+
+On localhost, enable **Local SCTI certificate diagnostics** before uploading. The JSON includes field identifiers, page numbers, label and candidate counts, rejection categories, final statuses and endorsement recognition flags. It contains neither extracted text or values nor the PDF filename or traveller details. Production excludes these diagnostics.
+
+## Local verification and private acceptance
+
+The fictional fixture contains a two-column policy-details page, a traveller listing, separate extras and premium tables, a tax invoice and a three-page endorsement. Negative cases cover blanks, misleading adjacent amounts, conflicts, unsupported sections and issuers, missing assessment references, unverified applicability and inconsistent totals.
+
+- ESLint, strict TypeScript, all 432 unit tests, data validators and the production build passed in the isolated verification copy.
+- Both localhost diagnostic browser tests passed. They checked field recognition, an invalid selection, an amount outside the target column, an unsupported section and the endorsement flags. The JSON assertions checked for absence of fictional traveller details, dates, amounts and filenames.
+- The production export scan found no local SCTI or AMI diagnostics, Electricity Pricing Lab, private tariff markers, test identities or PDF files. Both production-preview languages passed a separate PDF.js smoke test for table extraction, premium reconciliation, medical reference and conditional endorsement terms.
+- All 178 production browser tests passed on desktop and mobile Chromium. The new bilingual cases check certificate and endorsement page evidence, optional selections, premium reconciliation and unresolved applicability after an unsupported issue-date correction. Existing browser checks also cover confirmation, cancellation, retry and reset.
+
+Run `npm.cmd run dev`, then open `http://localhost:3000/insurance/travel/` or `http://localhost:3000/zh/insurance/travel/` and upload the genuine file privately. Compare the two date periods, traveller count and excess on page 1. On page 2, compare the cancellation limit with the separate premium entry and verify the invoice total, selections and assessment reference. After confirming, check the endorsement's attachment, terms and applicability as separate facts. If something remains unresolved, clear the result afterwards and share only privacy-safe local diagnostics.

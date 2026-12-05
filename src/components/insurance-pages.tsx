@@ -5,6 +5,7 @@ import { insuranceProviders } from "@/data/insurance/providers";
 import { messages, type Locale } from "@/i18n";
 import { Icon } from "./icon";
 import { InsuranceProviderDirectory } from "./insurance-provider-directory";
+import { TravelPolicyReader } from "./travel-policy-reader";
 
 function InsuranceReferences({ locale, sources }: { locale: Locale; sources: readonly InsuranceSource[] }) {
   return (
@@ -129,8 +130,9 @@ export function InsuranceGuide({ locale, guide }: { locale: Locale; guide: Insur
         </a>
         <h1 className="hero-title">{title}</h1>
         <p className="mt-4 max-w-2xl text-lg leading-7 text-muted">{summary}</p>
-        <p className="mt-3 text-sm leading-6 text-muted">{t.guideOnly}</p>
+        {guide.id !== "travel" && <p className="mt-3 text-sm leading-6 text-muted">{t.guideOnly}</p>}
       </div>
+      {guide.id === "travel" && <TravelPolicyReader locale={locale} />}
       <InsuranceGuideContent locale={locale} guide={guide} />
       <section aria-labelledby="planned-heading" className="mt-8 rounded-xl border border-line bg-[#f0f3ec] p-5">
         <h2 id="planned-heading" className="text-xl font-semibold">{t.plannedHeading}</h2>

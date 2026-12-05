@@ -1,7 +1,7 @@
 import type { InsuranceModuleId } from "./insurance.ts";
 
 export type MilestoneStatus = "completed" | "in-progress" | "planned";
-export type MilestoneId = "v01" | "v02" | "electricity-analysis" | "electricity-bill-review" | "electricity-comparison-framework" | "water-analysis" | "mortgage-calculator" | "insurance-guides" | "insurance-knowledge-base" | "insurance-policy-reader" | "insurance-policy-explanation" | "verified-electricity" | "electricity-household-data" | "water-evidence" | "mortgage-rates" | "core-bills" | "wider-expenses";
+export type MilestoneId = "v01" | "v02" | "electricity-analysis" | "electricity-bill-review" | "electricity-comparison-framework" | "water-analysis" | "mortgage-calculator" | "insurance-guides" | "insurance-knowledge-base" | "insurance-policy-reader" | "insurance-policy-explanation" | "travel-policy-reader" | "verified-electricity" | "electricity-household-data" | "water-evidence" | "mortgage-rates" | "core-bills" | "wider-expenses";
 export type Milestone = { id: MilestoneId; status: MilestoneStatus; documentation: string | null };
 
 // Implemented/tested scope, not GitHub release tags or a promise of release dates.
@@ -18,6 +18,7 @@ export const roadmapMilestones = [
   { id: "insurance-knowledge-base", status: "completed", documentation: "docs/Task011_Insurance_Knowledge_Base_and_Policy_Reader_Foundation_Report.md" },
   { id: "insurance-policy-reader", status: "completed", documentation: "docs/Task012_House_Insurance_Policy_Reader_Report.md" },
   { id: "insurance-policy-explanation", status: "completed", documentation: "docs/Task012.10_House_Insurance_Plain_Language_Explanation_Report.md" },
+  { id: "travel-policy-reader", status: "completed", documentation: "docs/Task013_Travel_Insurance_Policy_Reader_Report.md" },
   { id: "verified-electricity", status: "planned", documentation: "docs/retailer-requests/README.md" },
   { id: "electricity-household-data", status: "planned", documentation: "docs/task004-1.md" },
   { id: "water-evidence", status: "planned", documentation: "docs/task006-water.md" },
