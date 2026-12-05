@@ -169,7 +169,7 @@ export const insuranceEn: InsuranceMessages = {
         "Match your planned activities and non-refundable bookings to cover limits and exclusions. Check card-provided cover activation rules if relevant.",
         "Keep the insurer's emergency contact details handy and check when you need to contact them before arranging treatment or transport.",
       ],
-      planned: "A trip-cover checklist and a comparison of medical, evacuation, cancellation and activity cover.",
+      planned: "Evaluate additional travel certificate layouts and endorsement editions with approved non-personal specimens.",
     },
   },
 };
