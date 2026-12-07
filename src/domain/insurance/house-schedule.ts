@@ -1,3 +1,4 @@
+import { visualRows, type Cell, type LayoutTextItem as TextItem, type Row } from "./pdf-layout";
 import { z } from "zod";
 import type { CandidatePosition, ScheduleProbe } from "./house-schedule-diagnostics";
 import { parseNzdCents } from "../nzd.ts";
@@ -137,9 +138,6 @@ export const propertyFields = ["propertyType", "occupancy", "buildingYear", "flo
 export const excessFields = ["standardExcess", "hazardExcess", "specialHazardExcess", "nonNhiExcess", "nhiExcess", "earthquakeExcess", "floodExcess", "methExcess", "additionalExcess", "specialExcess", "voluntaryExcess", "unoccupiedExcess", "glassExcess"] as const satisfies readonly ScheduleField[];
 export const essentialFields = ["product", "startDate", "endDate", "homeSumInsured", "settlement", "standardExcess", "annualPremium"] as const satisfies readonly ScheduleField[];
 
-type Cell = { text: string; x: number; right: number };
-type Row = { y: number; cells: Cell[] };
-type TextItem = { str: string; transform: readonly number[]; width: number };
 type Explicit = Extract<PolicyField<string>, { status: "explicit" }>;
 type Candidate = Pick<Explicit, "value" | "evidence">;
 export type HouseSchedule = {
@@ -158,32 +156,6 @@ export type ScheduleStage = "layout" | "classification" | "fields" | "validation
 export type ScheduleProgress = (stage: ScheduleStage | null, operations: number) => void;
 type Spend = () => void;
 class ScheduleWorkLimit extends Error {}
-
-function visualRows(items: readonly TextItem[]) {
-  const positions = items.flatMap(({ str, transform, width }) => {
-    const [, b, c, , x, y] = transform;
-    const value = str.trim().replace(/\s+/g, " ");
-    return value && [x, y, width].every(Number.isFinite) && b === 0 && c === 0
-      ? [{ text: value, x, y, right: x + width }] : [];
-  }).sort((a, b) => b.y - a.y || a.x - b.x);
-  const rows: Row[] = [];
-  for (const { y, ...cell } of positions) {
-    const row = rows.at(-1);
-    if (row && Math.abs(row.y - y) <= 2) row.cells.push(cell);
-    else rows.push({ y, cells: [cell] });
-  }
-  return rows.map(({ y, cells }) => {
-    const merged: Cell[] = [];
-    for (const cell of cells.sort((a, b) => a.x - b.x)) {
-      const last = merged.at(-1);
-      if (last && cell.x >= last.x && cell.x - last.right < 9) {
-        last.text += cell.text.startsWith(".") ? cell.text : ` ${cell.text}`;
-        last.right = Math.max(last.right, cell.right);
-      } else merged.push(cell);
-    }
-    return { y, cells: merged };
-  });
-}
 
 const homeBenefitsHeading = /^your home optional benefits$/i;
 const homeExcessHeading = /^your home excesses$/i;
@@ -647,7 +619,7 @@ function candidateTrace(probe: ScheduleProbe | undefined, field: ScheduleField, 
 
 function extractSchedule(textPages: readonly (readonly TextItem[])[], stage: (next: ScheduleStage, allowance?: number) => void, spend: Spend, probe?: ScheduleProbe): ScheduleRead {
   stage("layout");
-  const pages = textPages.map(visualRows);
+  const pages = textPages.map((items) => visualRows(items));
   if (process.env.NODE_ENV !== "production" && probe) for (const [index, items] of textPages.entries()) {
     const page = index + 1;
     const retainedItems = items.filter(({ str, transform: [, b, c, , x, y], width }) => str.trim() &&

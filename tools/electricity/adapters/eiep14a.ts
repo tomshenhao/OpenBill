@@ -13,28 +13,38 @@ const nullableList = <T extends z.ZodType>(schema: T) => z.array(schema).nullabl
 const refs = nullableList(code);
 const nullableDate = dateSchema.nullable().optional().transform((v) => v ?? null);
 const attribute = z.strictObject({ attributeid: code, attribute: text(50).nullable().optional(), datevalue: nullableDate, numvalue: z.number().finite().nullable().optional(), textvalue: text(50).nullable().optional(), description: text(1000).nullable().optional() });
-const schedule = z.strictObject({
+const scheduleFields = z.strictObject({
   scheduleid: code, daylightsavings: z.enum(["1", "2"]).nullable().optional(),
   starttime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).nullable().optional(),
   endtime: z.string().regex(/^(([01]\d|2[0-3]):[0-5]\d|24:00)$/).nullable().optional(),
   daytype: text(50).transform((v) => v.toUpperCase()).nullable(), month: text(50).transform((v) => v.toUpperCase()).nullable(),
-}).superRefine((s, c) => {
+});
+function checkedSchedule(localSnapshot: boolean) {
+  return (localSnapshot ? scheduleFields.extend({
+    daylightsavings: z.preprocess((value) => value === 1 || value === 2 ? String(value) : value, scheduleFields.shape.daylightsavings),
+    daytype: scheduleFields.shape.daytype.optional().transform((value) => value ?? null),
+    month: scheduleFields.shape.month.optional().transform((value) => value ?? null),
+  }) : scheduleFields).superRefine((s, c) => {
   if ((s.starttime || s.endtime) && (!s.starttime || !s.endtime || !s.daylightsavings || s.endtime <= s.starttime)) c.addIssue({ code: "custom", message: "Timed schedules need explicit daylight-savings treatment and must not span midnight" });
   if (s.month && s.month !== "ANY" && s.month.split(" ").some((m) => !"JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split(" ").includes(m))) c.addIssue({ code: "custom", message: "Invalid month selector" });
   if (s.daytype && !["ANY", "BD", "NBD", "WD", "WE", "LBD", "LNBD", "SBD", "SPNBD"].includes(s.daytype) && s.daytype.split(" ").some((d) => !"MON TUE WED THU FRI SAT SUN".split(" ").includes(d))) c.addIssue({ code: "custom", message: "Invalid day selector" });
-});
+  });
+}
 const tariffType = z.strictObject({ tarifftypeid: code, description: text(50), fixedvariable: enumCode(["F", "V"]), unit: text(25).nullable().optional(), flowdirection: enumCode(["X", "I", "B"]).nullable().optional(), "rcc-poa": nullableList(z.tuple([text(20), z.number().int().min(0).max(24)])), scheduleids: refs, attributeids: refs });
 const network = z.strictObject({ network: text(4).length(4).nullable().optional(), nsp: nullableList(text(100)), distributorpricecategory: nullableList(text(100)), distributorlosscategory: nullableList(text(100)) });
 const tariffRegion = z.strictObject({ tariffregionid: code, description: text(50).nullable().optional(), networks: nullableList(network) });
-const tariff = z.strictObject({ tariff: text(50).nullable().optional(), tariffregionid: code.nullable().optional(), tarifftypeid: code, rate: z.number().finite().nonnegative().max(999999.999999).refine((n) => /^\d+(\.\d{1,6})?$/.test(String(n)), "At most six decimal places"), attributeids: refs });
+function productSchema(localSnapshot: boolean, csv = false) {
+const minimumRate = localSnapshot ? -999999.999999 : 0;
+const tariff = z.strictObject({ tariff: text(50).nullable().optional(), tariffregionid: code.nullable().optional(), tarifftypeid: code, rate: z.number().finite().min(minimumRate).max(999999.999999).refine((n) => /^-?\d+(\.\d{1,6})?$/.test(String(n)), "At most six decimal places"), attributeids: refs });
 const plan = z.strictObject({ planid: text(32), description: text(50), startdate: nullableDate, enddate: nullableDate, closedate: nullableDate, lowfixedcharge: enumCode(["Y", "N"]), attributeids: refs, tariffs: z.array(tariff).min(1) }).superRefine((p, c) => {
   if (p.startdate && p.enddate && p.enddate < p.startdate) c.addIssue({ code: "custom", message: "Plan dates reversed" });
 });
-const retailer = z.strictObject({ traderid: text(4).length(4).nullable(), retailerid: text(4).length(4).nullable(), retailerbrandname: text(50), attributes: nullableList(attribute), schedules: nullableList(schedule), tarifftypes: z.array(tariffType).min(1), tariffregions: nullableList(tariffRegion), customergroups: z.array(z.strictObject({ customergroup: text(1000).nullable(), attributeids: refs, plans: z.array(plan).min(1) })).min(1) });
-export const eiep14aSchema = z.strictObject({
-  filetype: upper.pipe(z.literal("PRCSCHD")).optional(), version: z.literal(1.1).optional(), sender: text(20).optional(), sentonbehalfof: text(4).length(4).nullable().optional(), recipient: z.string().max(4).optional(),
+const typeSchema = csv ? tariffType.extend({ unresolvedrcc: nullableList(code) }) : tariffType;
+const retailer = z.strictObject({ traderid: text(4).length(4).nullable(), retailerid: text(4).length(4).nullable(), retailerbrandname: text(50), attributes: nullableList(attribute), schedules: nullableList(checkedSchedule(localSnapshot)), tarifftypes: z.array(typeSchema).min(1), tariffregions: nullableList(tariffRegion), customergroups: z.array(z.strictObject({ customergroup: text(1000).nullable(), attributeids: refs, plans: z.array(plan).min(1) })).min(1) });
+return z.strictObject({
+  filetype: upper.pipe(z.literal("PRCSCHD")).optional(), version: z.literal(csv ? 1 : 1.1).optional(), sender: text(20).optional(), sentonbehalfof: text(4).length(4).nullable().optional(), recipient: z.string().max(4).optional(),
   rundatetime: sourceTime.optional(), extractdatetime: sourceTime.nullable().optional(), uniquifier: z.uuid().optional(), recordcount: z.number().int().nonnegative().optional(),
-  utiltype: upper.pipe(z.literal("E")).optional(), filestatus: upper.pipe(z.literal("I")).optional(), retailers: z.array(retailer).min(1),
+  utiltype: upper.pipe(z.literal("E")).optional(), filestatus: (csv ? enumCode(["I", "R", "X"]) : upper.pipe(z.literal("I"))).optional(), retailers: z.array(retailer).min(1),
 }).superRefine((data, context) => {
   const issue = (message: string) => context.addIssue({ code: "custom", message });
   const unique = (values: string[], what: string) => { if (new Set(values.map((v) => v.toUpperCase())).size !== values.length) issue(`Duplicate ${what}`); };
@@ -44,7 +54,7 @@ export const eiep14aSchema = z.strictObject({
   for (const r of data.retailers) {
     unique(r.attributes.map((a) => a.attributeid), "attribute"); unique(r.schedules.map((a) => a.scheduleid), "schedule"); unique(r.tarifftypes.map((a) => a.tarifftypeid), "tariff type"); unique(r.tariffregions.map((a) => a.tariffregionid), "tariff region");
     unique(r.customergroups.flatMap((g) => g.plans.map((p) => p.planid)), "plan");
-    const attrs = new Set(r.attributes.map((a) => key(a.attributeid))), schedules = new Set(r.schedules.map((a) => key(a.scheduleid))), types = new Set(r.tarifftypes.map((a) => key(a.tarifftypeid))), regions = new Set(r.tariffregions.map((a) => key(a.tariffregionid)));
+    const attrs = new Set(r.attributes.map((a) => key(a.attributeid))), schedules = new Set(r.schedules.map((a) => key(a.scheduleid))), types = new Map(r.tarifftypes.map((a) => [key(a.tarifftypeid), a])), regions = new Set(r.tariffregions.map((a) => key(a.tariffregionid)));
     const checkAttrs = (ids: string[]) => { unique(ids, "attribute reference"); for (const id of ids) if (!attrs.has(key(id))) issue("Unknown attribute reference"); };
     for (const t of r.tarifftypes) { checkAttrs(t.attributeids); unique(t.scheduleids, "schedule reference"); for (const id of t.scheduleids) if (!schedules.has(key(id))) issue("Unknown schedule reference"); }
     for (const g of r.customergroups) {
@@ -53,12 +63,25 @@ export const eiep14aSchema = z.strictObject({
         checkAttrs(p.attributeids);
         const signatures = p.tariffs.map((t) => JSON.stringify([t.tariffregionid?.toUpperCase(), t.tarifftypeid.toUpperCase(), [...t.attributeids].map(key).sort()]));
         unique(signatures, "tariff scope");
-        for (const t of p.tariffs) { count++; checkAttrs(t.attributeids); if (!types.has(key(t.tarifftypeid))) issue("Unknown tariff type reference"); if (t.tariffregionid && !regions.has(key(t.tariffregionid))) issue("Unknown tariff region reference"); }
+        for (const t of p.tariffs) {
+          count++;
+          checkAttrs(t.attributeids);
+          const type = types.get(key(t.tarifftypeid));
+          if (!type) issue("Unknown tariff type reference");
+          if (t.tariffregionid && !regions.has(key(t.tariffregionid))) issue("Unknown tariff region reference");
+          if (!csv && t.rate < 0 && (!type || type.flowdirection !== "I" || type.fixedvariable !== "V" || type.unit?.toUpperCase() !== "KWH")) issue("Negative rate outside a generation kWh component");
+        }
       }
     }
   }
   if (data.recordcount !== undefined && count !== data.recordcount) issue("RecordCount does not match tariff count");
 });
+}
+export const eiep14aSchema = productSchema(false);
+const localSnapshotSchema = productSchema(true);
+const localCsvSchema = productSchema(true, true);
+
+export function parseLocalEiep14aCsvRecords(mapped: unknown) { return localCsvSchema.parse(mapped); }
 
 function foldKeys(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(foldKeys);
@@ -110,3 +133,7 @@ export function readProductJson(text: string): unknown {
   return value;
 }
 export function parseEiep14a(input: unknown) { return eiep14aSchema.parse(foldKeys(input)); }
+
+export function parseLocalEiep14aSnapshot(text: string) {
+  return localSnapshotSchema.parse(foldKeys(readProductJson(text)));
+}

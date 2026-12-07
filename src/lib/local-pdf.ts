@@ -1,6 +1,7 @@
 export type PdfIssue = "type" | "size" | "pages" | "timeout" | "encrypted" | "image" | "unsupported" | "invalid";
 type LocalPdfResult<T> = { bill: T } | { issue: PdfIssue };
 export type PdfTextItem = { str: string; transform: number[]; width: number };
+export type PdfPageBounds = { bottom: number; top: number };
 const maxBytes = 8 * 1024 * 1024;
 const maxPages = 12;
 const maxTextItems = 20_000;
@@ -8,8 +9,8 @@ const maxCharacters = 250_000;
 export const pdfProcessingTimeoutMs = 10_000;
 
 export async function readLocalPdf<T>(
-  file: File, signal: AbortSignal, onPage: (items: PdfTextItem[]) => void,
-  extract: (imageOnlyPage: boolean) => T | null, stages?: (stage: "worker" | "text" | "layout") => void,
+  file: File, signal: AbortSignal, onPage: (items: PdfTextItem[], bounds: PdfPageBounds) => void,
+  extract: (imageOnlyPage: boolean) => T | null, stages?: (stage: "worker" | "text" | "layout", pageCount?: number) => void,
 ): Promise<LocalPdfResult<T>> {
   if ((file.type && !["application/pdf", "application/octet-stream"].includes(file.type)) || !/\.pdf$/i.test(file.name)) return { issue: "type" };
   if (!file.size || file.size > maxBytes) return { issue: "size" };
@@ -52,7 +53,7 @@ export async function readLocalPdf<T>(
     });
     const document = await Promise.race([task.promise, failed, stopped]);
     if ("issue" in document || "bill" in document) return document;
-    stages?.("text");
+    stages?.("text", document.numPages);
     if (document.numPages > maxPages) return { issue: "pages" };
     let itemCount = 0, characters = 0, hasText = false, imageOnlyPage = false;
     for (let i = 1; i <= document.numPages; i++) {
@@ -80,7 +81,7 @@ export async function readLocalPdf<T>(
       const pageHasText = items.some((item) => item.str.trim());
       hasText ||= pageHasText;
       imageOnlyPage ||= !pageHasText;
-      onPage(items);
+      onPage(items, { bottom: page.view[1], top: page.view[3] });
     }
     if (!hasText) return { issue: "image" };
     stages?.("layout");

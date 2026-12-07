@@ -28,7 +28,7 @@ export const insuranceEn: InsuranceMessages = {
   knowledge: insuranceKnowledgeEn,
   title: "Understanding insurance in New Zealand",
   intro: "Understand what your insurance covers, what you pay for, and the important terms to check in your policy.",
-  directoryNote: "The House Insurance guide also includes a tool to review the terms you enter from your own policy.",
+  directoryNote: "Use the House Insurance guide to review your policy manually, or choose House, Contents or Travel to read a supported PDF privately.",
   guideOnly: "General information only. Calculators and policy comparisons are planned.",
   back: "All insurance guides",
   coverHeading: "What it may cover",
@@ -114,7 +114,7 @@ export const insuranceEn: InsuranceMessages = {
         "Check jewellery, bikes and electronics against category limits. Ask which items need to be listed separately.",
         "Check who in the household is covered and whether cover continues during a move or while items are in storage.",
       ],
-      planned: "A private contents inventory and a comparison of replacement terms, item limits and cover away from home.",
+      planned: "Evaluate more contents certificate and schedule layouts with approved non-personal specimens.",
     },
     health: {
       title: "Health Insurance",

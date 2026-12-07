@@ -13,5 +13,10 @@ coverage/
 .DS_Store
 Thumbs.db
 .local-data/
+Task006.2_Watercare_PDF_Bill_Reader_Report.md
+eiep14a_inmarket_*.json
+*_E_*_PRCSCHD_*.txt
+Task010.7_Mercury_GLOBUG_Local_Validation_Report.md
+Task010.5_Contact_EIEP14A_Local_Test_Report.md
 evidence/published/
 /public/_openbill/

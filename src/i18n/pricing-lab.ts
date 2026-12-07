@@ -1,0 +1,50 @@
+const en = {
+  title: "Electricity pricing lab", scope: "Local development · Partial verification", intro: "Compare base electricity costs from local supplier snapshots. Use invented usage only. These prices have no publication approval.",
+  plan: "Plan variant", choosePlan: "Choose an existing plan", start: "Billing window start", existing: "Assume the selected plan is already on the account", measured: "Assume measured consumption and no estimated reads", prepaid: "Assume an existing prepaid account with a prepay meter", compareContact: "Show Contact Basic alongside a compatible Mercury flat-rate plan", prepaidNotice: "Prepaid electricity for existing accounts. GLOBUG has paused new applications. The levy is included in the supplied rates. Reconnection and top-up fees are excluded.", mercuryNotice: "Mercury variants can be inspected for existing accounts under the stated assumptions. An undated close field does not confirm new-customer availability. Estimates, promotions, bundles and export credits are excluded.",
+  weekdays: "Weekdays", weekends: "Weekends", everyDay: "Every day", allDay: "All day",
+  supplier: "Supplier", region: "Region", northShore: "Auckland North Shore", user: "User category", standard: "Standard User", low: "Low User", category: "Network pricing category",
+  usage: "Monthly usage (kWh)", meter: "Assume an eligible communicating smart meter", broadband: "Assume an eligible broadband connection", update: "Update plans", calculate: "Compare plans", example: "Load 200 kWh example",
+  allocation: "Time-of-use allocation (kWh)", allocationHint: "Enter every period, including zero. Allocate the full monthly usage once for all plans using New Zealand local time.", plans: "Plan results", period: "30-day snapshot scenario", beforeTax: "Rates and charges before GST", fixed: "Daily fixed charge", fixedLine: "Fixed charges", charge: "Charge", rate: "Rate", quantity: "Quantity", amount: "Amount", subtotal: "Subtotal before GST", gst: "GST", total: "Estimated monthly electricity cost", levy: "Electricity Authority levy", days: "days",
+  partial: "Partially verified · Base electricity only", blocked: "Not calculable", ready: "Scope matches. Enter usage to calculate.", restrictions: "This scenario assumes the supplied rates stay constant and one uncontrolled register (UN/24). It excludes sign-on credits, broadband or mobile costs, export credits and other conditional charges. Fair-use and actual account eligibility need separate confirmation.",
+  invalidUsage: "Enter monthly usage from 0 to 100,000 kWh with up to three decimal places.", categoryChanged: "The previous network category does not match the selected user type. Review the new category before comparing.",
+  missing: "The local supplier snapshot could not be loaded. Confirm the source is in the ignored .local-data/incoming directory, then restart the lab.", language: "简体中文", dayNames: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+};
+const zh: { [K in keyof typeof en]: typeof en[K] } = {
+  title: "电价测试工具", scope: "仅限本地开发 · 部分核验", intro: "使用本地供应商快照比较基础电费。请仅使用虚构的用电量。这些价格尚未获准发布。",
+  plan: "套餐版本", choosePlan: "请选择现有套餐", start: "账期起始日期", existing: "假设该账户已使用所选套餐", measured: "假设用电量来自实际读数且没有估读", prepaid: "假设已有预付费账户和预付费电表", compareContact: "同时显示可比较的 Mercury 固定费率套餐与 Contact Basic 套餐", prepaidNotice: "仅供已有账户测试预付费电力。GLOBUG 暂停接受新申请。快照费率已含电力管理局征费，未计重接和充值手续费。", mercuryNotice: "Mercury 各套餐仅供按所选假设测试已有账户。缺少停售日期无法确认新客户资格。未计估读、促销、捆绑或上网电量抵扣。",
+  weekdays: "工作日", weekends: "周末", everyDay: "每天", allDay: "全天",
+  supplier: "供应商", region: "地区", northShore: "奥克兰北岸", user: "用户类别", standard: "标准用户", low: "低用量用户", category: "电网计价类别",
+  usage: "月用电量（千瓦时）", meter: "假设使用符合条件且可通信的智能电表", broadband: "假设已接入符合条件的宽带", update: "更新套餐", calculate: "比较套餐", example: "载入 200 千瓦时示例",
+  allocation: "分时用电量（千瓦时）", allocationHint: "请填写每个时段，包括用量为零的时段。所有套餐共用一组按新西兰当地时间分配的月用电量。", plans: "套餐结果", period: "按快照估算的 30 天账期", beforeTax: "税前费率及费用", fixed: "每日固定费", fixedLine: "固定费", charge: "收费项目", rate: "费率", quantity: "数量", amount: "金额", subtotal: "税前小计", gst: "商品及服务税", total: "预计月电费", levy: "电力管理局征费", days: "天",
+  partial: "部分核验 · 仅基础电费", blocked: "无法计算", ready: "符合本次测试条件。输入用电量即可计算。", restrictions: "本示例假设快照价格持续有效，并采用一个非受控寄存器（UN/24）。不含开户优惠、宽带或移动服务费用、上网电量抵扣及其他附条件收费。公平使用政策与实际账户资格需另行确认。",
+  invalidUsage: "请输入 0 至 100,000 千瓦时之间的月用电量，最多保留三位小数。", categoryChanged: "原电网计价类别与所选用户类型不匹配。比较前请核对新类别。",
+  missing: "无法载入本地供应商快照。请确认原文件位于 Git 忽略的 .local-data/incoming 目录，然后重启工具。", language: "English", dayNames: ["周一", "周二", "周三", "周四", "周五", "周六", "周日"],
+};
+const reasons: Record<string, string> = {
+  "eligible communicating smart meter required": "需要符合条件且可通信的智能电表。",
+  "bundle eligibility unresolved": "宽带组合资格尚未确认。",
+  "explicit kWh required for every rate band": "请填写每个时段的用电量，且合计须等于月用电量。",
+  "missing or overlapping fixed and usage rates": "固定费或用电费率缺失或重叠。",
+  "NSP, network or loss category required": "缺少供电点、电网或损耗类别。",
+  "unsupported unit, direction or fixed-charge condition": "暂不支持该计费单位、电量方向或固定费条件。",
+  "unsupported holiday, seasonal or fixed-offset schedule": "暂不支持该节假日、季节或固定时差时段。",
+  "usage coverage overlaps or has gaps": "计费时段有重叠或缺口。",
+  "unresolved charge or eligibility attribute": "收费项目或适用条件尚未确认。",
+  "period is outside confirmed plan dates": "账期超出已确认的套餐日期。",
+  "select and confirm an existing Mercury plan variant": "请选择并确认 Mercury 账户已有的套餐版本。",
+  "GLOBUG new applications are paused": "GLOBUG 已暂停接受新申请。",
+  "existing prepaid account and prepay meter required": "需要已有的预付费账户及预付费电表。",
+  "confirm measured consumption or resolve the estimated-units charge": "请确认使用实际读数，或核实估读电量收费。",
+  "rate dates are unresolved or change within the period": "费率日期尚未确认，或费率在账期内发生变化。",
+  "seasonal periods require separate month allocations": "跨季时段需要分别提供各月用电分配。",
+  "comparison period starts before the Contact snapshot": "比较账期早于 Contact 快照。",
+  "comparison requires a calculable Mercury flat-rate variant for the same scenario": "需要在相同条件下可计算的 Mercury 固定费率套餐。",
+  "no matching network, category and consumption register": "电网、计价类别或用电寄存器不匹配。",
+  "incomplete register availability code": "寄存器可用时数代码不完整。",
+  "negative non-generation rate requires review": "用电或其他非发电负费率需要核查。",
+  "unsupported fixed-charge unit or market fee": "暂不支持该固定费单位或市场手续费。",
+  "reconnection fee treatment unresolved": "重接手续费的处理方式尚未确认。",
+};
+export const pricingLabCopy = { en, zh };
+export const pricingLabReason = (reason: string, locale: "en" | "zh") => locale === "zh" ? reasons[reason] ?? `原因代码：${reason}` :
+  reason === "explicit kWh required for every rate band" ? "Enter kWh for every time window. The allocations must add up to monthly usage." : `${reason.charAt(0).toUpperCase()}${reason.slice(1)}.`;

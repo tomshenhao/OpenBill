@@ -5,7 +5,7 @@ export const insuranceZh: InsuranceMessages = {
   knowledge: insuranceKnowledgeZh,
   title: "了解新西兰保险",
   intro: "了解保险保障什么、你支付哪些费用，以及应查看保单中的哪些重要条款。",
-  directoryNote: "房屋保险指南还提供核对工具，可手动输入自己保单中的条款进行查看。",
+  directoryNote: "可在房屋保险指南中手动核对保单，也可在房屋、家财或旅行保险指南中私密读取受支持的 PDF。",
   guideOnly: "仅提供一般信息。计算器和保单比较仍在规划中。",
   back: "查看全部保险指南",
   coverHeading: "可能提供哪些保障",
@@ -91,7 +91,7 @@ export const insuranceZh: InsuranceMessages = {
         "核对珠宝、自行车和电子设备的分类限额，询问哪些物品需要单独列明。",
         "确认家庭中哪些成员的财物受保，以及搬家或临时寄存期间保障是否继续。",
       ],
-      planned: "提供可自行保管的财物清单，并比较更换赔付条款、单件限额和家外保障。",
+      planned: "使用经许可且不含个人信息的样本，评估其他家财保险证明和明细表版式。",
     },
     health: {
       title: "医疗保险",
