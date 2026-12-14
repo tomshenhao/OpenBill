@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { parseNzdCents } from "../nzd.ts";
+import { classificationText, hasIagDisclosure, legalInsurerEvidence, legalInsurerLine } from "./ami-insurer-disclosure.ts";
 import { layoutExclusion, visualRows, type Cell, type LayoutTextItem, type Row } from "./pdf-layout.ts";
 import type { PageReference, PolicyDocument, PolicyField } from "./policy-reader.ts";
 import type { ContentsClassificationGate, ContentsClassificationTrace } from "./contents-classification-trace.ts";
@@ -173,21 +174,6 @@ const otherBrandDisclosure = /^(?:State|Tower|AA|Westpac|NZI|Vero)(?: Insurance)
 const otherTradingName = /^IAG New Zealand Limited(?: \(IAG\))? (?:trades|trading) as (?!AMI\b)\S/i;
 const explicitProvider = /^(?:(?:insurance )?provider|insurance brand|legal insurer|insurer)\s*:\s*(.+)$/i;
 const recognisedProvider = /^(?:AMI(?: Insurance)?|IAG New Zealand Limited)\b/i;
-const iagCompany = "IAG New Zealand Limited";
-const iagAbbreviation = "\\(\\s*IAG\\s*\\)";
-const iagName = `${iagCompany}(?:\\s*${iagAbbreviation})?`;
-const legalInsurerPrefix = "^(?:(?:legal insurer|insurer)\\s*:?\\s*|AMI Insurance(?: \\(AMI\\))? is a business division of |(?:(?:this |your )?(?:policy|insurance|cover) is )?(?:underwritten|insured|issued) by )?";
-const legalInsurerLine = new RegExp(`${legalInsurerPrefix}${iagName}(?:\\.|$)`, "i");
-const legalInsurerEvidence = new RegExp(`${legalInsurerPrefix}${iagCompany}\\b`, "i");
-const labelledIagEntityCell = new RegExp(`${legalInsurerPrefix}${iagCompany}\\s*${iagAbbreviation}\\.?$`, "i");
-const iagAbbreviationCell = new RegExp(`^${iagAbbreviation}\\.?$`, "i");
-const pageNumber = "page \\d+(?:\\s+(?:of|/)\\s+\\d+)?";
-const footerPageNumber = new RegExp(`^${pageNumber}$`, "i");
-const footerEntityWithPageNumber = new RegExp(
-  `^(?:${pageNumber}\\s*\\|\\s*${iagCompany}\\s*${iagAbbreviation}|${iagCompany}\\s*${iagAbbreviation}\\s*\\|\\s*${pageNumber})$`, "i",
-);
-const precedingClause = /\b(?:about|and|by|for|from|mentions?|of|or|see|with)\s*[:–—]?$/i;
-const followingClause = /^(?:[,;]|(?:and|for|is|may|or|was|were|who)\b)/i;
 const headings: readonly (readonly [RegExp, Section])[] = [
   [/^(?:(?:your )?(?:policy details|insurance details|policy information|period of insurance|period of cover|renewal period|insurance period|cover period)|certificate details)$/i, "policy"],
   [/^(?:(?:your )?premium(?: (?:breakdown|details|summary))?|payment (?:details|options|summary)|tax invoice)$/i, "premium"],
@@ -203,34 +189,6 @@ const coverSumLabel = fieldLabel(/sum insured/i);
 const headingText = (text: string) => text.replace(/:\s*$/, "");
 const rowText = ({ cells }: Row) => cells.map(({ text }) => text).join(" ");
 const safeLength = (text: string) => text.length > 200 ? "" : text;
-
-function classificationText(text: string) {
-  return headingText(text.normalize("NFKC").replace(/[\u00AD\u200B\uFEFF]/g, "").replace(/\s+/g, " ").trim());
-}
-
-function hasIagDisclosure(row: Row, rowPattern: RegExp) {
-  const text = classificationText(rowText(row));
-  if (!/\bIAG New Zealand Limited\b/i.test(text)) return false;
-  if (rowPattern.test(text) || footerEntityWithPageNumber.test(text)) return true;
-  const cells = row.cells.map((cell) => ({ ...cell, text: classificationText(cell.text) }));
-  for (const [index, cell] of cells.entries()) {
-    const previous = cells[index - 1];
-    const next = cells[index + 1];
-    const splitAbbreviation = !!next && iagAbbreviationCell.test(next.text);
-    const entity = splitAbbreviation ? `${cell.text} ${next.text}` : cell.text;
-    if (!labelledIagEntityCell.test(entity)) continue;
-    const last = splitAbbreviation ? next : cell;
-    const following = cells[index + (splitAbbreviation ? 2 : 1)];
-    // Inspect a complete entity cell independently of other footer columns, while
-    // leaving an IAG mention inside a multi-cell sentence unresolved.
-    if (previous && !footerPageNumber.test(previous.text) &&
-      (cell.x - previous.right < 24 || precedingClause.test(previous.text))) continue;
-    if (following && !footerPageNumber.test(following.text) &&
-      (following.x - last.right < 24 || followingClause.test(following.text))) continue;
-    return true;
-  }
-  return false;
-}
 
 function conflictingProvider({ rows }: Page) {
   return rows.some((row) => {

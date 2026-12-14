@@ -5,7 +5,7 @@ export const insuranceZh: InsuranceMessages = {
   knowledge: insuranceKnowledgeZh,
   title: "了解新西兰保险",
   intro: "了解保险保障什么、你支付哪些费用，以及应查看保单中的哪些重要条款。",
-  directoryNote: "可在房屋保险指南中手动核对保单，也可在房屋、家财或旅行保险指南中私密读取受支持的 PDF。",
+  directoryNote: "可在房屋保险指南中手动核对保单，也可在房屋、汽车、家财或旅行保险指南中私密读取受支持的 PDF。",
   guideOnly: "仅提供一般信息。计算器和保单比较仍在规划中。",
   back: "查看全部保险指南",
   coverHeading: "可能提供哪些保障",
@@ -73,7 +73,7 @@ export const insuranceZh: InsuranceMessages = {
         "确认车辆全损时如何确定赔付金额，以及您需要承担多少自付额。",
         "查看保单列明的保障类型，以及赔付时采用约定价值还是市场价值。",
       ],
-      planned: "按保障类型、车辆估值方式、驾驶人条件及自付额比较保单。",
+      planned: "使用经许可且不含个人信息的样本，评估 AMI 汽车保险保单明细表版式。",
     },
     contents: {
       title: "家财保险",

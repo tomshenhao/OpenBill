@@ -140,7 +140,7 @@ for (const locale of ["en", "zh"] as const) {
         await expect(link).toHaveAttribute("href", insuranceSources[source]);
         await expect(link).toHaveAttribute("rel", "noreferrer");
       }
-      const hasPdfReader = guide.id === "contents" || guide.id === "travel";
+      const hasPdfReader = guide.id === "contents" || guide.id === "travel" || guide.id === "car";
       await expect(page.locator('input[type="file"]')).toHaveCount(hasPdfReader ? 1 : 0);
       await expect(page.locator('form, input:not([type="file"]), select, textarea')).toHaveCount(0);
       await checkLayout(page);

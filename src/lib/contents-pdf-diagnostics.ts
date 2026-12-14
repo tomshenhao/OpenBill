@@ -1,8 +1,8 @@
 import type { ContentsClassificationTrace } from "../domain/insurance/contents-classification-trace";
 import type { PdfIssue } from "./local-pdf";
 
+export { pdfDiagnosticLoopbackHosts as contentsLoopbackHosts } from "./pdf-classification-diagnostics";
 export const contentsDiagnosticRevision = "contents-014.1.3-r1";
-export const contentsLoopbackHosts = ["localhost", "127.0.0.1", "[::1]"];
 
 export type ContentsPdfDiagnostic = {
   revision: string | null;

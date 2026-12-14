@@ -28,7 +28,7 @@ export const insuranceEn: InsuranceMessages = {
   knowledge: insuranceKnowledgeEn,
   title: "Understanding insurance in New Zealand",
   intro: "Understand what your insurance covers, what you pay for, and the important terms to check in your policy.",
-  directoryNote: "Use the House Insurance guide to review your policy manually, or choose House, Contents or Travel to read a supported PDF privately.",
+  directoryNote: "Use the House Insurance guide to review your policy manually, or choose House, Car, Contents or Travel to read a supported PDF privately.",
   guideOnly: "General information only. Calculators and policy comparisons are planned.",
   back: "All insurance guides",
   coverHeading: "What it may cover",
@@ -96,7 +96,7 @@ export const insuranceEn: InsuranceMessages = {
         "Check what the insurer would pay if the car were written off, and which excess you would pay.",
         "Check the cover type and whether claims use agreed or market value.",
       ],
-      planned: "A comparison by cover type, vehicle valuation, driver conditions and excess.",
+      planned: "Evaluate AMI Car Insurance Policy Schedule layouts with approved non-personal specimens.",
     },
     contents: {
       title: "Contents Insurance",

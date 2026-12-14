@@ -1,7 +1,7 @@
 import type { InsuranceModuleId } from "./insurance.ts";
 
 export type MilestoneStatus = "completed" | "in-progress" | "planned";
-export type MilestoneId = "v01" | "v02" | "electricity-analysis" | "electricity-bill-review" | "electricity-comparison-framework" | "water-analysis" | "mortgage-calculator" | "insurance-guides" | "insurance-knowledge-base" | "insurance-policy-reader" | "insurance-policy-explanation" | "travel-policy-reader" | "contents-policy-reader" | "verified-electricity" | "electricity-household-data" | "water-evidence" | "mortgage-rates" | "core-bills" | "wider-expenses";
+export type MilestoneId = "v01" | "v02" | "electricity-analysis" | "electricity-bill-review" | "electricity-comparison-framework" | "water-analysis" | "mortgage-calculator" | "insurance-guides" | "insurance-knowledge-base" | "insurance-policy-reader" | "insurance-policy-explanation" | "travel-policy-reader" | "contents-policy-reader" | "car-certificate-reader" | "verified-electricity" | "electricity-household-data" | "water-evidence" | "mortgage-rates" | "core-bills" | "wider-expenses";
 export type Milestone = { id: MilestoneId; status: MilestoneStatus; documentation: string | null };
 
 // Implemented/tested scope, not GitHub release tags or a promise of release dates.
@@ -20,6 +20,7 @@ export const roadmapMilestones = [
   { id: "insurance-policy-explanation", status: "completed", documentation: "docs/Task012.10_House_Insurance_Plain_Language_Explanation_Report.md" },
   { id: "travel-policy-reader", status: "completed", documentation: "docs/Task013_Travel_Insurance_Policy_Reader_Report.md" },
   { id: "contents-policy-reader", status: "completed", documentation: "docs/Task014.1_AMI_Contents_Policy_Reader_Report.md" },
+  { id: "car-certificate-reader", status: "completed", documentation: "docs/Task015.1_AMI_Car_Certificate_Reader_Report.md" },
   { id: "verified-electricity", status: "planned", documentation: "docs/retailer-requests/README.md" },
   { id: "electricity-household-data", status: "planned", documentation: "docs/task004-1.md" },
   { id: "water-evidence", status: "planned", documentation: "docs/task006-water.md" },

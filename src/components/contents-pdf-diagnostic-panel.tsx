@@ -3,6 +3,7 @@
 import type { Locale } from "@/i18n";
 import { contentsDiagnosticCopy } from "@/i18n/contents-pdf-diagnostics";
 import { contentsDiagnosticRevision, type ContentsPdfDiagnostic } from "@/lib/contents-pdf-diagnostics";
+import PdfClassificationDiagnosticPanel from "./pdf-classification-diagnostic-panel";
 
 export default function ContentsPdfDiagnosticPanel({ locale, enabled, onEnable, diagnostic }: {
   locale: Locale;
@@ -15,15 +16,5 @@ export default function ContentsPdfDiagnosticPanel({ locale, enabled, onEnable, 
     ...diagnostic,
     latestClassifierInvoked: diagnostic.revision === contentsDiagnosticRevision && diagnostic.classifier.invoked,
   } : null;
-  return <details className="analysis-disclosure mt-4">
-    <summary>{t.title}</summary>
-    <p className="mt-2 text-xs text-muted">{t.expected} · <code>{contentsDiagnosticRevision}</code></p>
-    <label className="mt-3 flex items-start gap-2">
-      <input type="checkbox" checked={enabled} onChange={(event) => onEnable(event.target.checked)} />
-      {t.enable}
-    </label>
-    <p className="mt-2 text-sm text-muted">{t.help}</p>
-    {report && <textarea className="analysis-input mt-2 w-full font-mono text-xs" rows={16} readOnly
-      aria-label={t.report} value={JSON.stringify(report, null, 2)} />}
-  </details>;
+  return <PdfClassificationDiagnosticPanel copy={t} revision={contentsDiagnosticRevision} enabled={enabled} onEnable={onEnable} report={report} />;
 }
